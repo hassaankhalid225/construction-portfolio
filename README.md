@@ -4,7 +4,7 @@ Portfolio site for my construction web design work: premium multi-page websites 
 
 The page is designed as a construction-site **project information board**: survey navy, concrete grey and hi-vis orange, set in `Archivo` (expanded), `Instrument Sans` and `IBM Plex Mono`.
 
-**Live:** see the Vercel deployment linked in this repo's About section.
+**Live:** https://hassaan-construction-websites.vercel.app
 
 ## Screenshots
 
