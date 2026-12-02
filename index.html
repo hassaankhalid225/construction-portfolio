@@ -56,6 +56,15 @@
   </div>
 </div>
 
+<div class="deck" id="deck" role="group" aria-label="Scene controls">
+  <label class="deck-time" title="Drag to change the time of day"><span aria-hidden="true">☀</span><input type="range" id="t-range" min="0" max="100" value="0" aria-label="Time of day"><span aria-hidden="true">☾</span></label>
+  <button id="t-auto" class="on" aria-pressed="true" title="Let the time follow your scroll">Auto</button>
+  <button id="explore" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z M12 12l8-4.5 M12 12v9 M12 12L4 7.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg><span>Explore</span></button>
+  <button id="sound" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z M16 9a4 4 0 010 6 M18.5 6.5a7.5 7.5 0 010 11" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/></svg><span>Sound off</span></button>
+</div>
+<div class="explore-hint" role="status"><span>Drag to fly around · Scroll to zoom · Click a screen to open the site</span><button id="explore-exit" class="btn btn-solid">Back to the tour</button></div>
+<p class="toast" id="toast" role="status" aria-live="polite"></p>
+
 <main>
 <section id="hero" class="stage stage-hero">
   <div class="copy">
@@ -222,6 +231,10 @@
       <a class="btn btn-wa big" href="https://wa.me/923197244433?text=Hi%20Hassaan%2C%20I%27d%20like%20a%20free%20homepage%20concept.%20My%20company%20is%3A%20" target="_blank" rel="noopener">WhatsApp +92 319 7244433</a>
       <a class="btn btn-ghost big" href="mailto:hassaankhalid225@gmail.com?subject=Free%20homepage%20concept">hassaankhalid225@gmail.com</a>
     </div>
+    <form class="put" id="put-form">
+      <label for="put-name">Try it: put your company on the tower</label>
+      <div><input id="put-name" maxlength="28" placeholder="Your company name" autocomplete="organization" required><button class="btn btn-solid" type="submit">Put it up</button></div>
+    </form>
     <p class="small">Working with builders in the UAE, Saudi Arabia, the UK, the US, Australia and Pakistan · <a href="https://linkedin.com/in/hassaan-khalid23" target="_blank" rel="noopener">LinkedIn</a></p>
   </div>
   <footer class="foot"><span>© 2026 Hassaan Khalid</span><span>Websites for construction companies</span></footer>

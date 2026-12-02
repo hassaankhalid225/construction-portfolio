@@ -3,6 +3,7 @@ import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const $ = s => document.querySelector(s);
@@ -115,6 +116,7 @@ const cityTex = windowTexture();
 const cityMats = [0xB9BCC2, 0xA3A9B3, 0xCBC4B8].map(c => new THREE.MeshStandardMaterial({ color: c, roughness: .7, map: cityTex, emissiveMap: cityTex, emissive: 0xffffff, emissiveIntensity: 0 }));
 cityMats.forEach(m => { m.map = null; });
 const rnd = (a, b) => a + Math.random() * (b - a);
+const roofMat = std(0x5A5F68);
 for (let i = 0; i < 70; i++) {
   const a = rnd(0, Math.PI * 2), r = rnd(60, 230);
   const x = Math.cos(a) * r, z = Math.sin(a) * r - 20;
@@ -122,7 +124,7 @@ for (let i = 0; i < 70; i++) {
   const h = rnd(10, r > 150 ? 70 : 42), w = rnd(10, 18), d = rnd(10, 18);
   const g = new THREE.BoxGeometry(w, h, d);
   const uv = g.attributes.uv; for (let k = 0; k < uv.count; k++) uv.setXY(k, uv.getX(k) * w / 12, uv.getY(k) * h / 24);
-  const b = new THREE.Mesh(g, cityMats[i % 3]); b.position.set(x, h / 2, z); b.castShadow = r < 120; b.receiveShadow = true; scene.add(b);
+  const cm = cityMats[i % 3]; const b = new THREE.Mesh(g, [cm, cm, roofMat, roofMat, cm, cm]); b.position.set(x, h / 2, z); b.castShadow = r < 120; b.receiveShadow = true; scene.add(b);
 }
 for (let i = 0; i < 26; i++) {                         // trees along the road
   const t = new THREE.Group(); t.position.set(-120 + i * 9.5, 0, 37 + (i % 2) * 2); scene.add(t);
@@ -177,7 +179,7 @@ const signTex = new THREE.CanvasTexture(signC); signTex.colorSpace = THREE.SRGBC
 const sign = new THREE.Mesh(new THREE.PlaneGeometry(W - 1, (W - 1) * 160 / 1024), new THREE.MeshBasicMaterial({ map: signTex, toneMapped: false, color: 0xbbbbbb }));
 sign.position.set(0, 1.9, D / 2 + .2); roof.add(sign);
 box(W - .6, .2, .2, M.steel, 0, .6, D / 2 + .2, roof);
-document.fonts?.ready.then(() => { sg.fillStyle = '#FFC21A'; sg.fillRect(0, 0, 1024, 160); sg.fillStyle = '#121A26'; sg.font = '800 92px "Bricolage Grotesque", sans-serif'; sg.fillText('HASSAAN KHALID · 3D WEB', 40, 84); signTex.needsUpdate = true; });
+
 
 /* ---------------- tower crane ---------------- */
 const crane = new THREE.Group(); crane.position.set(-14, 0, -9); scene.add(crane);
@@ -422,6 +424,141 @@ function adapt(dt) {
   }
 }
 
+
+/* ================= 4D layer: time, sound, your name on the tower, free camera ================= */
+
+/* ---- fireworks (own particle system, big points) ---- */
+const FN = 900, fPos = new Float32Array(FN * 3).fill(-999), fVel = new Float32Array(FN * 3), fLife = new Float32Array(FN), fCol = new Float32Array(FN * 3), fBase = new Float32Array(FN * 3);
+const fGeo = new THREE.BufferGeometry();
+fGeo.setAttribute('position', new THREE.BufferAttribute(fPos, 3)); fGeo.setAttribute('color', new THREE.BufferAttribute(fCol, 3));
+const fPts = new THREE.Points(fGeo, new THREE.PointsMaterial({ size: 1.1, vertexColors: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false }));
+fPts.frustumCulled = false; scene.add(fPts);
+let fNext = 0;
+const FW_COLORS = [[2.6, 1.6, .2], [2.4, .5, .25], [.6, 1.4, 2.6], [1.8, 2.4, 1.8], [2.6, 2.4, 2.2]];
+function firework(x, y, z) {
+  const c = FW_COLORS[Math.random() * FW_COLORS.length | 0];
+  for (let n = 0; n < 140; n++) {
+    const i = fNext = (fNext + 1) % FN;
+    const th = Math.random() * Math.PI * 2, ph = Math.acos(Math.random() * 2 - 1), sp = 9 + Math.random() * 5;
+    fPos.set([x, y, z], i * 3);
+    fVel.set([Math.sin(ph) * Math.cos(th) * sp, Math.cos(ph) * sp, Math.sin(ph) * Math.sin(th) * sp], i * 3);
+    fLife[i] = 1.2 + Math.random() * .8; fBase.set(c, i * 3);
+  }
+  pop();
+}
+function updateFireworks(dt) {
+  for (let i = 0; i < FN; i++) {
+    if (fLife[i] <= 0) { fPos[i * 3 + 1] = -999; continue; }
+    fLife[i] -= dt; fVel[i * 3] *= .985; fVel[i * 3 + 1] = fVel[i * 3 + 1] * .985 - 4 * dt; fVel[i * 3 + 2] *= .985;
+    fPos[i * 3] += fVel[i * 3] * dt; fPos[i * 3 + 1] += fVel[i * 3 + 1] * dt; fPos[i * 3 + 2] += fVel[i * 3 + 2] * dt;
+    const f = Math.min(1, fLife[i]) * (.6 + .4 * Math.sin(fLife[i] * 40));
+    fCol[i * 3] = fBase[i * 3] * f; fCol[i * 3 + 1] = fBase[i * 3 + 1] * f; fCol[i * 3 + 2] = fBase[i * 3 + 2] * f;
+  }
+  fGeo.attributes.position.needsUpdate = true; fGeo.attributes.color.needsUpdate = true;
+}
+function celebrate(n = 6) {
+  const top = .6 + LEVELS * FH + 6;
+  for (let k = 0; k < n; k++) setTimeout(() => firework((Math.random() - .5) * 40, top + 14 + Math.random() * 22, (Math.random() - .5) * 20), k * 380);
+}
+
+/* ---- procedural sound (off until the visitor turns it on) ---- */
+let actx = null, master = null, noiseBuf = null, windGain = null, soundOn = false;
+function initAudio() {
+  actx = new (window.AudioContext || window.webkitAudioContext)();
+  master = actx.createGain(); master.gain.value = .55; master.connect(actx.destination);
+  noiseBuf = actx.createBuffer(1, actx.sampleRate * 2, actx.sampleRate);
+  const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  const src = actx.createBufferSource(); src.buffer = noiseBuf; src.loop = true;
+  const lp = actx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 380;
+  windGain = actx.createGain(); windGain.gain.value = .045;
+  src.connect(lp).connect(windGain).connect(master); src.start();
+}
+function noise(dur, type, freq, vol) {
+  const s = actx.createBufferSource(); s.buffer = noiseBuf;
+  const f = actx.createBiquadFilter(); f.type = type; f.frequency.value = freq;
+  const g = actx.createGain(); const t = actx.currentTime;
+  g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.001, t + dur);
+  s.connect(f).connect(g).connect(master); s.start(t, Math.random()); s.stop(t + dur);
+}
+function tone(f0, f1, dur, vol, type = 'sine') {
+  const o = actx.createOscillator(), g = actx.createGain(), t = actx.currentTime;
+  o.type = type; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + dur);
+  g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.001, t + dur);
+  o.connect(g).connect(master); o.start(t); o.stop(t + dur);
+}
+function thud() { if (!soundOn) return; tone(95, 38, .45, .7); noise(.35, 'lowpass', 600, .35); noise(.6, 'highpass', 3500, .12); }
+function pop() { if (!soundOn) return; noise(.9, 'bandpass', 900, .35); tone(320, 80, .5, .15, 'triangle'); }
+function tick() { if (!soundOn) return; tone(1500, 1200, .05, .05); }
+
+/* ---- the sign on the roof can carry any company name ---- */
+let signText = 'HASSAAN KHALID · 3D WEB';
+function drawSign(text) {
+  signText = text;
+  sg.clearRect(0, 0, 1024, 160);
+  sg.fillStyle = '#FFC21A'; sg.fillRect(0, 0, 1024, 160);
+  sg.fillStyle = '#121A26'; sg.textBaseline = 'middle';
+  let size = 96; do { sg.font = `800 ${size}px "Bricolage Grotesque", sans-serif`; size -= 4; } while (sg.measureText(text).width > 950 && size > 30);
+  sg.textAlign = 'center'; sg.fillText(text, 512, 84); sg.textAlign = 'left';
+  signTex.needsUpdate = true;
+}
+document.fonts?.ready.then(() => drawSign(signText));
+
+let spot = 0;                                                    // seconds the camera stays on the roof sign
+const SPOT_POS = V(-6, .6 + LEVELS * FH + 3.5, D / 2 + 24), SPOT_TGT = V(0, .6 + LEVELS * FH + 1.6, D / 2);
+const toast = document.getElementById('toast');
+function showToast(msg) { toast.textContent = msg; toast.classList.add('on'); clearTimeout(showToast.t); showToast.t = setTimeout(() => toast.classList.remove('on'), 5200); }
+function putUp(name, fly = true) {
+  const clean = name.replace(/\s+/g, ' ').trim().slice(0, 28);
+  if (!clean) return;
+  drawSign(clean.toUpperCase());
+  const wa = document.querySelector('.contact-card .btn-wa');
+  if (wa) wa.href = 'https://wa.me/923197244433?text=' + encodeURIComponent(`Hi Hassaan, I put ${clean} on your tower. I'd like a free homepage concept.`);
+  const u = new URL(location.href); u.searchParams.set('for', clean); history.replaceState(null, '', u);
+  if (fly) { spot = 6.5; celebrate(8); showToast(`${clean} is on the tower. Imagine your clients seeing this.`); }
+}
+const forName = new URLSearchParams(location.search).get('for');
+if (forName) { putUp(forName, false); setTimeout(() => showToast(`This tower is lit up for ${forName.slice(0, 28)}. Scroll to watch it go up.`), 1200); }
+document.getElementById('put-form')?.addEventListener('submit', e => { e.preventDefault(); putUp(document.getElementById('put-name').value); });
+
+/* ---- time dial: the 4th dimension, under the visitor's control ---- */
+let manualT = null;
+const tRange = document.getElementById('t-range'), tAuto = document.getElementById('t-auto');
+tRange.addEventListener('input', () => { manualT = tRange.value / 100; tAuto.classList.remove('on'); tAuto.setAttribute('aria-pressed', 'false'); });
+tAuto.addEventListener('click', () => { manualT = null; tAuto.classList.add('on'); tAuto.setAttribute('aria-pressed', 'true'); });
+
+/* ---- sound toggle ---- */
+const sBtn = document.getElementById('sound');
+sBtn.addEventListener('click', () => {
+  if (!actx) initAudio();
+  soundOn = !soundOn; actx.resume();
+  master.gain.setTargetAtTime(soundOn ? .55 : 0, actx.currentTime, .1);
+  sBtn.setAttribute('aria-pressed', String(soundOn)); sBtn.querySelector('span').textContent = soundOn ? 'Sound on' : 'Sound off';
+  if (soundOn) thud();
+});
+
+/* ---- free camera: explore the city yourself ---- */
+const controls = new OrbitControls(camera, canvas);
+Object.assign(controls, { enabled: false, enableDamping: true, dampingFactor: .06, minDistance: 14, maxDistance: 54, maxPolarAngle: 1.48, autoRotate: true, autoRotateSpeed: .5 });
+let exploring = false;
+const xBtn = document.getElementById('explore'), xExit = document.getElementById('explore-exit');
+function setExplore(on) {
+  exploring = on; controls.enabled = on; document.body.classList.toggle('exploring', on);
+  xBtn.setAttribute('aria-pressed', String(on));
+  if (on) { lenis?.stop(); camera.clearViewOffset(); camera.position.set(28, 36, 38); controls.target.set(0, 18, 0); controls.autoRotate = true; controls.update(); }
+  else { lenis?.start(); }
+}
+xBtn.addEventListener('click', () => setExplore(!exploring));
+xExit.addEventListener('click', () => setExplore(false));
+addEventListener('keydown', e => { if (e.key === 'Escape' && exploring) setExplore(false); });
+controls.addEventListener('start', () => { controls.autoRotate = false; });
+
+/* ---- phone tilt parallax (Android) ---- */
+if (!fine) addEventListener('deviceorientation', e => {
+  if (e.gamma == null) return;
+  mx = Math.max(-.5, Math.min(.5, e.gamma / 50)); my = Math.max(-.5, Math.min(.5, (e.beta - 50) / 60));
+});
+let roofLanded = false, lastHover = null;
+
 /* ---------------- loop ---------------- */
 const clock = new THREE.Clock();
 const easeBack = t => 1 + 2.4 * Math.pow(t - 1, 3) + 1.4 * Math.pow(t - 1, 2);
@@ -431,12 +568,17 @@ let sway = 0, swayV = 0, lastBX = null, T = 0;
 function frame() {
   const dt = Math.min(clock.getDelta(), .05); T += dt;
   sample();
+  document.body.classList.toggle('spotlight', spot > 0);
+  if (spot > 0) { spot -= dt; goalPos.copy(SPOT_POS); goalTgt.copy(SPOT_TGT); goalShift = 0; goalT = Math.max(goalT, .92); activeFloor = 0; }
+  if (manualT !== null) goalT = manualT;
   const isMobile = innerWidth < 860;
   const k = reduce ? 1 : 1 - Math.exp(-dt * 3.2);
   camPos.lerp(goalPos, k); camTgt.lerp(goalTgt, k);
   shiftNow = lerp(shiftNow, isMobile ? 0 : goalShift, k);
   tNow = lerp(tNow, goalT, k);
 
+  if (exploring) { controls.update(); }
+  else {
   // camera, with mobile pull-back and a touch of mouse parallax
   const pos = camPos.clone();
   if (isMobile) pos.sub(camTgt).multiplyScalar(1.25).add(camTgt).add(new THREE.Vector3(0, 0, 0));
@@ -445,6 +587,7 @@ function frame() {
   const tgt = camTgt.clone(); if (isMobile) tgt.y -= activeFloor ? 1.6 : 4;
   camera.lookAt(tgt);
   camera.setViewOffset(innerWidth, innerHeight, -shiftNow * innerWidth, 0, innerWidth, innerHeight);
+  }
 
   const night = setTime(tNow);
 
@@ -488,11 +631,17 @@ function frame() {
   levelBar.style.width = (clamp01(scrollY / (document.documentElement.scrollHeight - innerHeight)) * 100) + '%';
 
   if (lenis) lenis.raf(performance.now());
+  if (ru > .92 && !roofLanded) { roofLanded = true; burst(roof.position.y); thud(); celebrate(5); }
+  if (ru < .3) roofLanded = false;
+  updateFireworks(dt);
+  if (hoverScreen !== lastHover) { if (hoverScreen) tick(); lastHover = hoverScreen; }
+  if (manualT === null) tRange.value = Math.round(tNow * 100);
+  if (windGain) windGain.gain.value = .03 + clamp01(camera.position.y / 80) * .05;
   updateCars(T, night); updateClouds(dt, night); updateParticles(dt); adapt(dt);
   levels.forEach((L, i) => {
     if (i < 2) return;
     const u = clamp01(bp * 7.2 - (i - 2));
-    if (u > .92 && !landed[i]) { landed[i] = true; burst(L.userData.base); }
+    if (u > .92 && !landed[i]) { landed[i] = true; burst(L.userData.base); thud(); }
     if (u < .3) landed[i] = false;
   });
   screens.forEach(sc => { sc.scale.setScalar(lerp(sc.scale.x, sc === hoverScreen ? 1.035 : 1, .12)); });
