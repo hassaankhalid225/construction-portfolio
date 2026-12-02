@@ -4,24 +4,35 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Hassaan Khalid | 3D websites for construction companies</title>
-<meta name="description" content="I build fast, 3D websites for contractors, villa builders and fit-out companies. Seven live examples, fixed prices from $200.">
+<meta name="description" content="I build 3D websites for contractors, villa builders and fit-out companies. Scroll and watch a tower go up, with a live site on every floor.">
 <meta property="og:title" content="3D websites for construction companies | Hassaan Khalid">
-<meta property="og:description" content="Seven live construction websites with interactive 3D: villas that build themselves, towers that top out as you scroll.">
+<meta property="og:description" content="Scroll and watch a tower go up, floor by floor. Every floor is a live 3D construction website.">
 <meta property="og:image" content="https://hassaan-construction-websites.vercel.app/assets/work/bursa-desk.webp">
 <meta property="og:type" content="website">
-<meta name="theme-color" content="#9CC3E0">
+<meta name="theme-color" content="#0B1222">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,400..800&family=Figtree:wght@400..700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/style.css">
-<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"}}</script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 </head>
 <body>
-<a class="skip" href="#work">Skip to the work</a>
+<div class="loader" id="loader" aria-hidden="true">
+  <div class="loader-box">
+    <span class="loader-mark"><svg viewBox="0 0 32 32"><path d="M4 27h24M8 27V12l8-6 8 6v15M13 27v-7h6v7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/></svg></span>
+    <p class="loader-step" id="loader-step">Pouring the foundation</p>
+    <div class="loader-bar"><span id="loader-fill"></span></div>
+    <p class="loader-pct" id="loader-pct">0%</p>
+  </div>
+</div>
 
+<canvas id="scene" aria-hidden="true"></canvas>
+<div class="vignette" aria-hidden="true"></div>
+
+<a class="skip" href="#work">Skip to the work</a>
 <header class="top">
-  <a class="brand" href="#top" aria-label="Hassaan Khalid, home">
+  <a class="brand" href="#hero" aria-label="Hassaan Khalid, back to top">
     <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M4 27h24M8 27V12l8-6 8 6v15M13 27v-7h6v7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/></svg></span>
     <span class="brand-name">Hassaan Khalid</span>
   </a>
@@ -31,202 +42,191 @@
     <a href="#packages">Prices</a>
     <a class="btn btn-wa" href="https://wa.me/923197244433?text=Hi%20Hassaan%2C%20I%20saw%20your%20construction%20websites." target="_blank" rel="noopener">WhatsApp</a>
   </nav>
+  <div class="level" aria-hidden="true"><span id="level-label">Ground</span><i><b id="level-bar"></b></i></div>
 </header>
 
-<main id="top">
-<section class="hero">
-  <div class="sky" aria-hidden="true"><span class="cloud c1"></span><span class="cloud c2"></span><span class="cloud c3"></span></div>
-  <canvas id="site3d" aria-hidden="true"></canvas>
-
-  <div class="badge" id="badge" aria-label="Site pass: Hassaan Khalid, web builder for construction companies">
-    <span class="badge-clip" aria-hidden="true"></span>
-    <div class="badge-card">
-      <div class="badge-top"><span>SITE PASS</span><span class="badge-ok">ALL AREAS</span></div>
-      <img src="assets/hassaan-face.webp" width="320" height="320" alt="Hassaan Khalid">
-      <p class="badge-name">Hassaan Khalid</p>
-      <p class="badge-role">Web builder · construction</p>
-      <div class="badge-bar" aria-hidden="true"></div>
-    </div>
+<div class="badge" id="badge" aria-hidden="true">
+  <span class="badge-clip"></span>
+  <div class="badge-card">
+    <div class="badge-top"><span>SITE PASS</span><span class="badge-ok">ALL AREAS</span></div>
+    <img src="assets/hassaan-face.webp" width="320" height="320" alt="">
+    <p class="badge-name">Hassaan Khalid</p>
+    <p class="badge-role">Web builder · construction</p>
+    <div class="badge-bar"></div>
   </div>
+</div>
 
-  <div class="hero-copy">
+<main>
+<section id="hero" class="stage stage-hero">
+  <div class="copy">
     <p class="kicker"><span class="dot"></span>Taking new projects for January</p>
     <h1>Your buildings are <em>3D.</em><br>Your website should be too.</h1>
-    <p class="lede">I build construction websites where a client watches your villa go up, floor by floor, as they scroll. Then they tap WhatsApp and ask you for a price.</p>
-    <div class="hero-cta">
-      <a class="btn btn-solid" href="#work">See 7 live sites</a>
+    <p class="lede">I build construction websites that tell your work as a 3D story. Scroll down: the tower behind this text is about to go up, and every floor is a live site I built.</p>
+    <div class="cta">
+      <a class="btn btn-solid" href="#work">Take the tour</a>
       <a class="btn btn-ghost" href="https://wa.me/923197244433?text=Hi%20Hassaan%2C%20can%20you%20make%20a%20free%20homepage%20concept%20for%20my%20company%3F" target="_blank" rel="noopener">Get a free homepage concept</a>
     </div>
-    <p class="hint" aria-hidden="true">Drag the site to look around ↻</p>
   </div>
+  <p class="scroll-cue" aria-hidden="true"><span></span>Scroll to build</p>
 </section>
 
-<section class="ticker" aria-label="What every site includes">
-  <div class="ticker-track">
-    <span>3D scroll story of your trade</span><span>Loads in under 3s on 4G</span><span>WhatsApp on every page</span><span>English + Arabic ready</span><span>You own the code and domain</span>
-    <span aria-hidden="true">3D scroll story of your trade</span><span aria-hidden="true">Loads in under 3s on 4G</span><span aria-hidden="true">WhatsApp on every page</span><span aria-hidden="true">English + Arabic ready</span><span aria-hidden="true">You own the code and domain</span>
+<section id="build" class="stage stage-build">
+  <div class="card card-light">
+    <p class="eyebrow">Watch it go up</p>
+    <h2>This is the feeling your clients get.</h2>
+    <p>Most construction sites are a stock photo and a phone number. Mine let a client watch the work happen, floor by floor, before they ever call you.</p>
+    <p class="counter"><b id="floor-count">02</b><span>/ 08 floors poured</span></p>
   </div>
 </section>
 
 <section id="work" class="work">
-  <div class="head">
-    <p class="eyebrow">The work</p>
-    <h2>Seven trades. Seven buildings you can play with.</h2>
-    <p class="note">Concept redesigns I built for Dubai construction companies to show what their sites could be. All seven are live. Open one on your phone and scroll.</p>
+  <div class="stage stage-intro" id="work-intro">
+    <div class="card card-light">
+      <p class="eyebrow">The work</p>
+      <h2>Seven floors. Seven live sites.</h2>
+      <p>Each floor of this tower shows a site I built for a different trade. They're concept redesigns for Dubai construction companies, and every one is live. Keep scrolling to ride up the tower.</p>
+    </div>
   </div>
 
-  <div class="projects">
-    <article class="proj" data-tilt>
-      <a class="frame" href="https://bursa-villas.vercel.app" target="_blank" rel="noopener" aria-label="Open Bursa Building Contracting live site">
-        <img class="desk" src="assets/work/bursa-desk.webp" width="1400" height="875" alt="Bursa homepage: a 3D limestone villa at golden hour" loading="lazy">
-        <img class="mob" src="assets/work/bursa-mob.webp" width="420" height="882" alt="" loading="lazy">
-      </a>
-      <div class="meta"><span class="trade">Villa builder</span><h3>Bursa Building Contracting</h3><p>The camera flies through a limestone villa while day turns to night.</p></div>
-    </article>
-    <article class="proj" data-tilt>
-      <a class="frame" href="https://al-burhan-construction-six.vercel.app" target="_blank" rel="noopener" aria-label="Open Al Burhan Construction live site">
-        <img class="desk" src="assets/work/al-burhan-desk.webp" width="1400" height="875" alt="Al Burhan homepage: a 3D tower against a sunset" loading="lazy">
-        <img class="mob" src="assets/work/al-burhan-mob.webp" width="375" height="787" alt="" loading="lazy">
-      </a>
-      <div class="meta"><span class="trade">Main contractor</span><h3>Al Burhan Construction</h3><p>A tower rises floor by floor as you scroll, and tops out lit at night.</p></div>
-    </article>
-    <article class="proj" data-tilt>
-      <a class="frame" href="https://al-huzaifa-construction.vercel.app" target="_blank" rel="noopener" aria-label="Open Al Huzaifa Building Contracting live site">
-        <img class="desk" src="assets/work/al-huzaifa-desk.webp" width="1400" height="875" alt="Al Huzaifa homepage: blueprint villa and tower crane" loading="lazy">
-        <img class="mob" src="assets/work/al-huzaifa-mob.webp" width="420" height="882" alt="" loading="lazy">
-      </a>
-      <div class="meta"><span class="trade">Villa &amp; building contractor</span><h3>Al Huzaifa Building Contracting</h3><p>A crane lifts every element into place while a blueprint villa assembles itself.</p></div>
-    </article>
-    <article class="proj" data-tilt>
-      <a class="frame" href="https://joga-ram-joinery-nddt.vercel.app" target="_blank" rel="noopener" aria-label="Open Darsas Contracting live site">
-        <img class="desk" src="assets/work/darsas-desk.webp" width="1400" height="875" alt="Darsas homepage: a pastel 3D model neighbourhood" loading="lazy">
-        <img class="mob" src="assets/work/darsas-mob.webp" width="375" height="787" alt="" loading="lazy">
-      </a>
-      <div class="meta"><span class="trade">Design &amp; build</span><h3>Darsas Contracting</h3><p>An empty plot becomes drawings, then a building, then its floors pull apart.</p></div>
-    </article>
-    <article class="proj" data-tilt>
-      <a class="frame" href="https://glow-power-interiors.vercel.app" target="_blank" rel="noopener" aria-label="Open Glow Power Building Contracting live site">
-        <img class="desk" src="assets/work/glow-power-desk.webp" width="1400" height="875" alt="Glow Power homepage: a 3D office interior lit in amber" loading="lazy">
-        <img class="mob" src="assets/work/glow-power-mob.webp" width="420" height="882" alt="" loading="lazy">
-      </a>
-      <div class="meta"><span class="trade">Office fit-out</span><h3>Glow Power Building Contracting</h3><p>An office shell is fitted out as you scroll, then the lights switch on zone by zone.</p></div>
-    </article>
-    <article class="proj" data-tilt>
-      <a class="frame" href="https://joga-ram-joinery.vercel.app" target="_blank" rel="noopener" aria-label="Open Joga Ram Building Contracting live site">
-        <img class="desk" src="assets/work/joga-ram-desk.webp" width="1400" height="875" alt="Joga Ram homepage: a 3D wardrobe in exploded view" loading="lazy">
-        <img class="mob" src="assets/work/joga-ram-mob.webp" width="375" height="787" alt="" loading="lazy">
-      </a>
-      <div class="meta"><span class="trade">Joinery workshop</span><h3>Joga Ram Building Contracting</h3><p>A wardrobe comes apart joint by joint, then rebuilds itself with the lights on.</p></div>
-    </article>
-    <article class="proj" data-tilt>
-      <a class="frame" href="https://sanraks-demolition-painting.vercel.app" target="_blank" rel="noopener" aria-label="Open SANRAKS Building Contracting live site">
-        <img class="desk" src="assets/work/sanraks-desk.webp" width="1400" height="875" alt="SANRAKS homepage: hazard yellow with a 3D concrete tower" loading="lazy">
-        <img class="mob" src="assets/work/sanraks-mob.webp" width="420" height="882" alt="" loading="lazy">
-      </a>
-      <div class="meta"><span class="trade">Demolition &amp; painting</span><h3>SANRAKS Building Contracting</h3><p>A tower is knocked down floor by floor, then scaffolded and rolled in fresh paint.</p></div>
-    </article>
+  <article class="stage floor" data-floor="1">
+    <div class="card card-light">
+      <p class="eyebrow">Level 01 · Villa builder</p>
+      <h3>Bursa Building Contracting</h3>
+      <p>The camera flies to a limestone villa and through the glass while day turns to night. A time-of-day slider re-lights the whole page.</p>
+      <a class="btn btn-solid" href="https://bursa-villas.vercel.app" target="_blank" rel="noopener">Open the live site ↗</a>
+    </div>
+  </article>
+  <article class="stage floor" data-floor="2">
+    <div class="card card-light">
+      <p class="eyebrow">Level 02 · Main contractor</p>
+      <h3>Al Burhan Construction</h3>
+      <p>A tower is built floor by floor as you scroll while the sun sets, until it tops out at night with its crown lit.</p>
+      <a class="btn btn-solid" href="https://al-burhan-construction-six.vercel.app" target="_blank" rel="noopener">Open the live site ↗</a>
+    </div>
+  </article>
+  <article class="stage floor" data-floor="3">
+    <div class="card card-light">
+      <p class="eyebrow">Level 03 · Villa &amp; building contractor</p>
+      <h3>Al Huzaifa Building Contracting</h3>
+      <p>A tower crane lifts each element into place and a blueprint villa assembles itself through the five-step process.</p>
+      <a class="btn btn-solid" href="https://al-huzaifa-construction.vercel.app" target="_blank" rel="noopener">Open the live site ↗</a>
+    </div>
+  </article>
+  <article class="stage floor" data-floor="4">
+    <div class="card card-light">
+      <p class="eyebrow">Level 04 · Design &amp; build</p>
+      <h3>Darsas Contracting</h3>
+      <p>A model neighbourhood where one plot becomes drawings, then a building, then its floors pull apart so you can look inside.</p>
+      <a class="btn btn-solid" href="https://joga-ram-joinery-nddt.vercel.app" target="_blank" rel="noopener">Open the live site ↗</a>
+    </div>
+  </article>
+  <article class="stage floor" data-floor="5">
+    <div class="card card-light">
+      <p class="eyebrow">Level 05 · Office fit-out</p>
+      <h3>Glow Power Building Contracting</h3>
+      <p>An empty office shell is fitted out as you scroll, from ceilings to joinery, then the lights switch on zone by zone.</p>
+      <a class="btn btn-solid" href="https://glow-power-interiors.vercel.app" target="_blank" rel="noopener">Open the live site ↗</a>
+    </div>
+  </article>
+  <article class="stage floor" data-floor="6">
+    <div class="card card-light">
+      <p class="eyebrow">Level 06 · Joinery workshop</p>
+      <h3>Joga Ram Building Contracting</h3>
+      <p>A wardrobe is measured, taken apart joint by joint to show its materials, then rebuilt with the doors open and the lights on.</p>
+      <a class="btn btn-solid" href="https://joga-ram-joinery.vercel.app" target="_blank" rel="noopener">Open the live site ↗</a>
+    </div>
+  </article>
+  <article class="stage floor" data-floor="7">
+    <div class="card card-dark">
+      <p class="eyebrow">Level 07 · Demolition &amp; painting</p>
+      <h3>SANRAKS Building Contracting</h3>
+      <p>A concrete tower is stripped out and broken down floor by floor, then scaffolded and rolled in fresh paint.</p>
+      <a class="btn btn-solid" href="https://sanraks-demolition-painting.vercel.app" target="_blank" rel="noopener">Open the live site ↗</a>
+    </div>
+  </article>
+</section>
+
+<section id="about" class="stage stage-about">
+  <div class="card card-dark about-card">
+    <figure class="portrait">
+      <img src="assets/hassaan.webp" width="640" height="800" alt="Portrait of Hassaan Khalid">
+      <figcaption>Hard hat optional</figcaption>
+    </figure>
+    <div>
+      <p class="eyebrow">Who builds it</p>
+      <h2>Hi, I'm Hassaan.</h2>
+      <p>I'm a web developer from Pakistan and I only build for construction companies. I know what a villa owner or a developer looks for before they call a contractor, and I design the whole site around that moment.</p>
+      <p>You deal with me directly. No account managers, no outsourcing. I reply on WhatsApp the same day, work in your time zone, and you see a live preview link in the first week.</p>
+      <ul class="facts">
+        <li><b>7</b><span>live 3D construction sites</span></li>
+        <li><b>2–3 wks</b><span>from brief to launch</span></li>
+        <li><b>1</b><span>person you talk to</span></li>
+      </ul>
+    </div>
   </div>
 </section>
 
-<section id="about" class="about">
-  <div class="about-photo" data-tilt>
-    <img src="assets/hassaan.webp" width="640" height="800" alt="Portrait of Hassaan Khalid" loading="lazy">
-    <span class="tape" aria-hidden="true">Hard hat optional</span>
-  </div>
-  <div class="about-copy">
-    <p class="eyebrow">Who builds it</p>
-    <h2>Hi, I'm Hassaan.</h2>
-    <p>I'm a web developer from Pakistan and I only build for construction companies. That focus is the point: I know what a villa owner or a developer looks for before they call a contractor, and I design the site around that moment.</p>
-    <p>You deal with me directly. No account managers, no outsourcing. I reply on WhatsApp the same day, work in your time zone, and you get a live preview link in the first week.</p>
-    <ul class="facts">
-      <li><b>7</b><span>live 3D construction sites</span></li>
-      <li><b>2–3 wks</b><span>from brief to launch</span></li>
-      <li><b>1</b><span>person you talk to</span></li>
-    </ul>
-  </div>
-</section>
-
-<section id="process" class="process">
-  <div class="head">
+<section id="process" class="stage stage-process">
+  <div class="card card-dark wide">
     <p class="eyebrow">How it works</p>
     <h2>Built like a project, with a programme.</h2>
+    <ol class="stages">
+      <li><span class="when">Day 1</span><h3>Brief</h3><p>A 15-minute call or WhatsApp voice notes. Send your logo and project photos.</p></li>
+      <li><span class="when">Days 2–5</span><h3>Design</h3><p>A live preview of your homepage and its 3D story, to check on your own phone.</p></li>
+      <li><span class="when">Days 6–14</span><h3>Build</h3><p>All pages, your real projects, the quote form, speed tuning and Google basics.</p></li>
+      <li><span class="when">Handover</span><h3>Launch</h3><p>Live on your domain, with a short video showing how to add new projects.</p></li>
+    </ol>
   </div>
-  <ol class="stages">
-    <li><span class="when">Day 1</span><h3>Brief</h3><p>A 15-minute call or WhatsApp voice notes. Send your logo and project photos.</p></li>
-    <li><span class="when">Days 2–5</span><h3>Design</h3><p>You get a live preview of the homepage and its 3D story to check on your own phone.</p></li>
-    <li><span class="when">Days 6–14</span><h3>Build</h3><p>All pages, your real projects, the quote form, speed tuning and Google basics.</p></li>
-    <li><span class="when">Handover</span><h3>Launch</h3><p>Live on your domain, with a short video showing how to add new projects.</p></li>
-  </ol>
 </section>
 
-<section id="packages" class="packages">
-  <div class="head">
-    <p class="eyebrow">Prices</p>
-    <h2>Fixed price. Agreed before I start.</h2>
+<section id="packages" class="stage stage-packages">
+  <div class="wide">
+    <div class="pk-head">
+      <p class="eyebrow">Prices</p>
+      <h2>Fixed price. Agreed before I start.</h2>
+    </div>
+    <div class="pk-grid">
+      <article class="pk">
+        <h3>Starter</h3>
+        <p class="price">$200</p>
+        <p class="pk-for">A clean, fast site that wins trust.</p>
+        <ul><li>Up to 5 pages</li><li>Animated hero (no 3D)</li><li>Project gallery</li><li>WhatsApp + quote form</li><li>Ready in 7 days</li></ul>
+        <a class="btn btn-ghost" href="https://wa.me/923197244433?text=Hi%20Hassaan%2C%20I%27m%20interested%20in%20the%20Starter%20website." target="_blank" rel="noopener">Choose Starter</a>
+      </article>
+      <article class="pk pk-main">
+        <p class="pk-flag">Best value</p>
+        <h3>3D Pro</h3>
+        <p class="price">$350</p>
+        <p class="pk-for">A site like the ones in this tower, made for your trade.</p>
+        <ul><li>Everything in Starter</li><li>Custom 3D scroll story</li><li>Up to 8 pages + project pages</li><li>Arabic or second language ready</li><li>Google Business Profile tidy-up</li></ul>
+        <a class="btn btn-solid" href="https://wa.me/923197244433?text=Hi%20Hassaan%2C%20I%27m%20interested%20in%20the%203D%20Pro%20website." target="_blank" rel="noopener">Choose 3D Pro</a>
+      </article>
+      <article class="pk">
+        <h3>Signature</h3>
+        <p class="price">$600</p>
+        <p class="pk-for">One of your real projects, modelled in 3D.</p>
+        <ul><li>Everything in 3D Pro</li><li>3D model of one of your projects</li><li>Full bilingual site</li><li>Project write-ups done for you</li><li>1 month of free updates</li></ul>
+        <a class="btn btn-ghost" href="https://wa.me/923197244433?text=Hi%20Hassaan%2C%20I%27m%20interested%20in%20the%20Signature%20website." target="_blank" rel="noopener">Choose Signature</a>
+      </article>
+    </div>
+    <p class="pk-note">Payment in two parts: 50% to start, 50% when you approve the finished site. Hosting and updates after launch are optional.</p>
   </div>
-  <div class="pk-grid">
-    <article class="pk" data-tilt>
-      <h3>Starter</h3>
-      <p class="price">$200</p>
-      <p class="pk-for">A clean, fast site that wins trust.</p>
-      <ul>
-        <li>Up to 5 pages</li>
-        <li>Animated hero (no 3D)</li>
-        <li>Project gallery</li>
-        <li>WhatsApp + quote form</li>
-        <li>Ready in 7 days</li>
-      </ul>
-      <a class="btn btn-line" href="https://wa.me/923197244433?text=Hi%20Hassaan%2C%20I%27m%20interested%20in%20the%20Starter%20website." target="_blank" rel="noopener">Choose Starter</a>
-    </article>
-    <article class="pk pk-main" data-tilt>
-      <p class="pk-flag">Best value</p>
-      <h3>3D Pro</h3>
-      <p class="price">$350</p>
-      <p class="pk-for">The kind of site in my portfolio, made for your trade.</p>
-      <ul>
-        <li>Everything in Starter</li>
-        <li>Custom 3D scroll story</li>
-        <li>Up to 8 pages + project pages</li>
-        <li>Arabic or second language ready</li>
-        <li>Google Business Profile tidy-up</li>
-      </ul>
-      <a class="btn btn-solid" href="https://wa.me/923197244433?text=Hi%20Hassaan%2C%20I%27m%20interested%20in%20the%203D%20Pro%20website." target="_blank" rel="noopener">Choose 3D Pro</a>
-    </article>
-    <article class="pk" data-tilt>
-      <h3>Signature</h3>
-      <p class="price">$600</p>
-      <p class="pk-for">One of your real projects, modelled in 3D.</p>
-      <ul>
-        <li>Everything in 3D Pro</li>
-        <li>3D model of one of your projects</li>
-        <li>Full bilingual site</li>
-        <li>Project write-ups done for you</li>
-        <li>1 month of free updates</li>
-      </ul>
-      <a class="btn btn-line" href="https://wa.me/923197244433?text=Hi%20Hassaan%2C%20I%27m%20interested%20in%20the%20Signature%20website." target="_blank" rel="noopener">Choose Signature</a>
-    </article>
-  </div>
-  <p class="pk-note">Payment in two parts: 50% to start, 50% when you approve the finished site. Hosting and updates after launch are optional.</p>
 </section>
 
-<section id="contact" class="contact">
-  <div class="contact-card">
+<section id="contact" class="stage stage-contact">
+  <div class="card contact-card">
     <p class="eyebrow">Free, no strings</p>
     <h2>Send me your company name. I'll send back a homepage concept.</h2>
     <p>A real preview of your homepage, with your name and your projects, on a link you can open on your phone. Usually within two days. If you don't like it, you owe me nothing.</p>
-    <div class="contact-ways">
+    <div class="cta">
       <a class="btn btn-wa big" href="https://wa.me/923197244433?text=Hi%20Hassaan%2C%20I%27d%20like%20a%20free%20homepage%20concept.%20My%20company%20is%3A%20" target="_blank" rel="noopener">WhatsApp +92 319 7244433</a>
       <a class="btn btn-ghost big" href="mailto:hassaankhalid225@gmail.com?subject=Free%20homepage%20concept">hassaankhalid225@gmail.com</a>
     </div>
-    <p class="small">Working with builders in the UAE, Saudi Arabia, the UK, the US, Australia and Pakistan. <a href="https://linkedin.com/in/hassaan-khalid23" target="_blank" rel="noopener">LinkedIn</a></p>
+    <p class="small">Working with builders in the UAE, Saudi Arabia, the UK, the US, Australia and Pakistan · <a href="https://linkedin.com/in/hassaan-khalid23" target="_blank" rel="noopener">LinkedIn</a></p>
   </div>
+  <footer class="foot"><span>© 2026 Hassaan Khalid</span><span>Websites for construction companies</span></footer>
 </section>
 </main>
-
-<footer class="foot">
-  <span>© 2026 Hassaan Khalid</span>
-  <span>Websites for construction companies</span>
-</footer>
 <script type="module" src="assets/main.js"></script>
 </body>
 </html>
