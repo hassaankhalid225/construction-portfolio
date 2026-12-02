@@ -140,7 +140,8 @@ const FH = 4.6, W = 15, D = 11, LEVELS = 8;
 const tower = new THREE.Group(); scene.add(tower);
 const SITES = ['bursa', 'al-burhan', 'al-huzaifa', 'darsas', 'glow-power', 'joga-ram', 'sanraks'];
 const texLoader = new THREE.TextureLoader(manager);
-const levels = [], glassMats = [];
+const levels = [], glassMats = [], screens = [];
+const URLS = ['https://bursa-villas.vercel.app', 'https://al-burhan-construction-six.vercel.app', 'https://al-huzaifa-construction.vercel.app', 'https://joga-ram-joinery-nddt.vercel.app', 'https://glow-power-interiors.vercel.app', 'https://joga-ram-joinery.vercel.app', 'https://sanraks-demolition-painting.vercel.app'];
 box(W + 4, .6, D + 4, M.concrete, 0, .3, 0, tower);                      // podium
 for (let i = 0; i < LEVELS; i++) {
   const L = new THREE.Group(); L.userData.base = .6 + i * FH; L.position.y = L.userData.base;
@@ -157,8 +158,8 @@ for (let i = 0; i < LEVELS; i++) {
     const sw = 6.6, sh = sw * 10 / 16;
     const frame = box(sw + .3, sh + .3, .2, M.black, 0, (FH - .4) / 2, D / 2 - .45, L);
     const scr = new THREE.Mesh(new THREE.PlaneGeometry(sw, sh), new THREE.MeshBasicMaterial({ map: tex, toneMapped: false, color: 0xdedede }));
-    scr.position.set(0, (FH - .4) / 2, D / 2 - .33); L.add(scr);
-    L.userData.screen = scr;
+    scr.position.set(0, (FH - .4) / 2, D / 2 - .2); L.add(scr);
+    L.userData.screen = scr; scr.userData.url = URLS[i - 1]; scr.userData.floor = i; screens.push(scr);
   }
   for (let k = -3; k <= 3; k++) if (Math.abs(k) > 1) box(.08, FH - .5, .08, M.steel, k * (W - 1.2) / 7, (FH - .4) / 2, D / 2 - .58, L);
   tower.add(L); levels.push(L);
@@ -304,6 +305,123 @@ addEventListener('resize', resize);
 addEventListener('load', measure);
 resize();
 
+
+/* ---------------- traffic: cars with headlights at night ---------------- */
+const carBody = new THREE.BoxGeometry(2.4, .9, 1.2), carTop = new THREE.BoxGeometry(1.3, .6, 1.05), lampGeo = new THREE.BoxGeometry(.08, .22, .3);
+const headMat = new THREE.MeshBasicMaterial({ color: 0xfff1c8, toneMapped: false }), tailMat = new THREE.MeshBasicMaterial({ color: 0xff2a1a, toneMapped: false });
+const CAR_COLORS = [0xF4F5F2, 0x1A1F26, 0xB0B6BE, 0x8A1C1C, 0x1F4E8C, 0xD8D2C4];
+const cars = [];
+for (let i = 0; i < 26; i++) {
+  const g = new THREE.Group(), m = std(CAR_COLORS[i % CAR_COLORS.length], { roughness: .35, metalness: .4 });
+  const b = new THREE.Mesh(carBody, m); b.position.y = .65; b.castShadow = true; g.add(b);
+  const t = new THREE.Mesh(carTop, m); t.position.set(-.15, 1.35, 0); g.add(t);
+  [-.35, .35].forEach(z => { const h = new THREE.Mesh(lampGeo, headMat); h.position.set(1.21, .7, z); g.add(h); const r = new THREE.Mesh(lampGeo, tailMat); r.position.set(-1.21, .7, z); g.add(r); });
+  const road = i % 3 === 0 ? 'z' : 'x', dir = i % 2 ? 1 : -1;
+  g.userData = { road, dir, off: Math.random() * 300, speed: 9 + Math.random() * 7, lane: dir * 2.4 };
+  if (road === 'z') g.rotation.y = dir > 0 ? -Math.PI / 2 : Math.PI / 2; else if (dir < 0) g.rotation.y = Math.PI;
+  scene.add(g); cars.push(g);
+}
+function updateCars(T, night) {
+  for (const c of cars) {
+    const u = c.userData, d = ((u.off + T * u.speed) % 300) - 150;
+    if (u.road === 'x') c.position.set(d * u.dir, 0, 30 + u.lane);
+    else c.position.set(-34 - u.lane, 0, d * u.dir);
+  }
+  const k = .25 + night * 1.6; headMat.color.setRGB(k, k * .95, k * .8); tailMat.color.setRGB(k * 1.1, k * .1, k * .06);
+}
+
+/* ---------------- drifting low-poly clouds ---------------- */
+const cloudMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 1, flatShading: true, transparent: true, opacity: .95, fog: false });
+const clouds = [];
+for (let i = 0; i < 14; i++) {
+  const g = new THREE.Group();
+  for (let j = 0; j < 5; j++) { const p = new THREE.Mesh(new THREE.IcosahedronGeometry(6 + Math.random() * 6, 0), cloudMat); p.position.set(j * 8 - 16, Math.random() * 4, Math.random() * 6); p.scale.y = .6; g.add(p); }
+  g.position.set(-300 + Math.random() * 600, 90 + Math.random() * 50, -260 + Math.random() * 200); g.userData.v = 2 + Math.random() * 3;
+  scene.add(g); clouds.push(g);
+}
+function updateClouds(dt, night) {
+  for (const c of clouds) { c.position.x += c.userData.v * dt; if (c.position.x > 320) c.position.x = -320; }
+  cloudMat.opacity = .95 * (1 - night * .85); cloudMat.color.setScalar(1 - night * .6);
+}
+
+/* ---------------- sparks + dust when a floor lands ---------------- */
+const NP = 700, pPos = new Float32Array(NP * 3).fill(-999), pVel = new Float32Array(NP * 3), pLife = new Float32Array(NP), pCol = new Float32Array(NP * 3), pSpark = new Uint8Array(NP);
+const pGeo = new THREE.BufferGeometry();
+pGeo.setAttribute('position', new THREE.BufferAttribute(pPos, 3)); pGeo.setAttribute('color', new THREE.BufferAttribute(pCol, 3));
+const pMat = new THREE.PointsMaterial({ size: .35, vertexColors: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false });
+const pts = new THREE.Points(pGeo, pMat); pts.frustumCulled = false; scene.add(pts);
+let pNext = 0;
+function burst(y) {
+  for (let n = 0; n < 90; n++) {
+    const i = pNext = (pNext + 1) % NP, spark = n < 55;
+    const side = Math.random() * 4 | 0, e = Math.random() * 2 - 1;
+    const x = side < 2 ? e * W / 2 : (side === 2 ? -1 : 1) * W / 2, z = side < 2 ? (side ? -1 : 1) * D / 2 : e * D / 2;
+    pPos.set([x, y, z], i * 3);
+    const out = spark ? 6 : 2.2;
+    pVel.set([x / W * out + (Math.random() - .5) * 3, spark ? 2 + Math.random() * 5 : Math.random() * 1.2, z / D * out + (Math.random() - .5) * 3], i * 3);
+    pLife[i] = spark ? .7 + Math.random() * .6 : 1.4 + Math.random(); pSpark[i] = spark ? 1 : 0;
+    pCol.set(spark ? [2.4, 1.3, .35] : [.55, .5, .45], i * 3);
+  }
+}
+function updateParticles(dt) {
+  for (let i = 0; i < NP; i++) {
+    if (pLife[i] <= 0) { pPos[i * 3 + 1] = -999; continue; }
+    pLife[i] -= dt; pVel[i * 3 + 1] -= 9.8 * dt * (pSpark[i] ? 1 : .08);
+    pPos[i * 3] += pVel[i * 3] * dt; pPos[i * 3 + 1] += pVel[i * 3 + 1] * dt; pPos[i * 3 + 2] += pVel[i * 3 + 2] * dt;
+    const f = Math.min(1, pLife[i] * 1.5);
+    if (pSpark[i]) pCol.set([2.4 * f, 1.3 * f, .35 * f], i * 3); else pCol.set([.55 * f, .5 * f, .45 * f], i * 3);
+  }
+  pGeo.attributes.position.needsUpdate = true; pGeo.attributes.color.needsUpdate = true;
+}
+const landed = new Array(LEVELS + 1).fill(false);
+
+/* ---------------- clickable screens + custom cursor ---------------- */
+const fine = matchMedia('(hover: hover) and (pointer: fine)').matches;
+const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
+let hoverScreen = null;
+const cursor = document.createElement('div'); cursor.className = 'cursor'; cursor.innerHTML = '<span></span>';
+if (fine && !reduce) document.body.append(cursor);
+let cx = innerWidth / 2, cy = innerHeight / 2, rx = cx, ry = cy;
+const overUI = el => el.closest && el.closest('a, button, .card, .pk, .top, .pk-head');
+addEventListener('pointermove', e => {
+  cx = e.clientX; cy = e.clientY;
+  ndc.set(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight) * 2 + 1);
+  const ui = overUI(e.target);
+  cursor.classList.toggle('link', !!(e.target.closest && e.target.closest('a, button')));
+  hoverScreen = null;
+  if (!ui) { ray.setFromCamera(ndc, camera); const hit = ray.intersectObjects(screens.filter(s => s.parent.visible), false)[0]; if (hit) hoverScreen = hit.object; }
+  cursor.classList.toggle('screen', !!hoverScreen);
+  cursor.querySelector('span').textContent = hoverScreen ? 'Open site ↗' : '';
+  document.body.style.cursor = hoverScreen ? 'pointer' : '';
+});
+addEventListener('click', e => { if (hoverScreen && !overUI(e.target)) window.open(hoverScreen.userData.url, '_blank', 'noopener'); });
+
+/* magnetic buttons */
+if (fine && !reduce) document.querySelectorAll('.btn').forEach(b => {
+  b.addEventListener('pointermove', e => { const r = b.getBoundingClientRect(); b.style.translate = `${(e.clientX - r.left - r.width / 2) * .18}px ${(e.clientY - r.top - r.height / 2) * .28}px`; });
+  b.addEventListener('pointerleave', () => { b.style.translate = ''; });
+});
+
+/* ---------------- smooth scroll (Lenis) ---------------- */
+let lenis = null;
+if (!reduce) import('https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.mjs').then(({ default: Lenis }) => {
+  lenis = new Lenis({ lerp: .085, wheelMultiplier: .9 });
+  document.querySelectorAll('a[href^="#"]').forEach(a => a.addEventListener('click', e => { const t = document.querySelector(a.getAttribute('href')); if (t) { e.preventDefault(); lenis.scrollTo(t, { offset: 0, duration: 2.2 }); } }));
+}).catch(() => {});
+
+/* ---------------- adaptive quality ---------------- */
+let fpsAcc = 0, fpsN = 0, quality = 2;
+function adapt(dt) {
+  fpsAcc += dt; fpsN++;
+  if (fpsAcc < 2.5) return;
+  const fps = fpsN / fpsAcc; fpsAcc = 0; fpsN = 0;
+  if (fps < 38 && quality > 0) {
+    quality--;
+    if (quality === 1) { renderer.setPixelRatio(1); composer.setPixelRatio(1); }
+    if (quality === 0) { renderer.shadowMap.enabled = false; bloom.enabled = false; scene.traverse(o => { if (o.material) o.material.needsUpdate = true; }); }
+  }
+}
+
 /* ---------------- loop ---------------- */
 const clock = new THREE.Clock();
 const easeBack = t => 1 + 2.4 * Math.pow(t - 1, 3) + 1.4 * Math.pow(t - 1, 2);
@@ -369,6 +487,16 @@ function frame() {
   if (levelLabel.textContent !== label) levelLabel.textContent = label;
   levelBar.style.width = (clamp01(scrollY / (document.documentElement.scrollHeight - innerHeight)) * 100) + '%';
 
+  if (lenis) lenis.raf(performance.now());
+  updateCars(T, night); updateClouds(dt, night); updateParticles(dt); adapt(dt);
+  levels.forEach((L, i) => {
+    if (i < 2) return;
+    const u = clamp01(bp * 7.2 - (i - 2));
+    if (u > .92 && !landed[i]) { landed[i] = true; burst(L.userData.base); }
+    if (u < .3) landed[i] = false;
+  });
+  screens.forEach(sc => { sc.scale.setScalar(lerp(sc.scale.x, sc === hoverScreen ? 1.035 : 1, .12)); });
+  rx = lerp(rx, cx, .2); ry = lerp(ry, cy, .2); cursor.style.transform = `translate(${rx}px, ${ry}px)`;
   composer.render();
   requestAnimationFrame(frame);
 }

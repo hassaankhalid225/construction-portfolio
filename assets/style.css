@@ -181,3 +181,14 @@ h3{font:800 clamp(28px,2.8vw,38px)/1.02 var(--display);font-stretch:90%;letter-s
   *,*::before,*::after{animation:none!important;transition:none!important}
   .rv{opacity:1;transform:none}
 }
+
+/* custom cursor */
+.cursor{position:fixed;left:0;top:0;z-index:60;pointer-events:none;width:0;height:0}
+.cursor::before{content:"";position:absolute;left:-16px;top:-16px;width:32px;height:32px;border-radius:50%;border:2px solid var(--safety);transition:transform .25s cubic-bezier(.2,.8,.2,1),background .25s,border-color .25s;mix-blend-mode:normal}
+.cursor.link::before{transform:scale(1.6);background:rgba(255,194,26,.18)}
+.cursor.screen::before{transform:scale(3.4);background:var(--safety);border-color:var(--safety)}
+.cursor span{position:absolute;left:0;top:0;transform:translate(-50%,-50%);font:800 12px var(--body);color:var(--ink);white-space:nowrap;opacity:0;transition:opacity .2s}
+.cursor.screen span{opacity:1}
+.btn{transition:transform .2s cubic-bezier(.3,1.6,.5,1),box-shadow .2s,background .2s,translate .25s cubic-bezier(.2,.8,.2,1)}
+html.lenis,html.lenis body{height:auto}
+.lenis.lenis-smooth{scroll-behavior:auto!important}
